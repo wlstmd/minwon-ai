@@ -43,9 +43,7 @@ body {
   justify-content: space-between;
   padding: 20px 0;
 }
-.site-logo,
-.site-logo:hover,
-.site-logo:active {
+.site-logo {
   font-size: 16px;
   font-weight: 700;
   color: var(--page-ink);
@@ -277,7 +275,7 @@ button.secondary:active:not(:disabled) { background: #dfe1e6; }
 .site-footer a:hover { text-decoration: underline; }
 
 .footer-link {
-  background: none;
+  background: none !important;
   border: none;
   padding: 0;
   font-family: inherit;
@@ -286,7 +284,7 @@ button.secondary:active:not(:disabled) { background: #dfe1e6; }
   color: inherit;
   cursor: pointer;
 }
-.footer-link:hover { background: none; color: var(--text-primary); text-decoration: underline; }
+.footer-link:hover { color: var(--text-primary); text-decoration: underline; }
 
 /* modal */
 .modal-overlay {
@@ -325,7 +323,7 @@ button.secondary:active:not(:disabled) { background: #dfe1e6; }
   cursor: pointer;
   border-radius: var(--radius-sm);
 }
-.modal-close:hover { color: var(--text-primary); background: var(--surface-alt); }
+.modal-close:hover { color: var(--text-primary); background: var(--surface-alt) !important; }
 .modal-intro { margin: 0 0 18px; font-size: 13px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; }
 .modal-body section + section { margin-top: 18px; }
 .modal-body h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
