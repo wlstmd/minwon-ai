@@ -251,7 +251,14 @@ export default function App() {
       </section>
 
       <footer className="site-footer">
-        <p>© {new Date().getFullYear()} Jinseung Yu. Tabula Rasa College</p>
+        <p className="footer-links">
+          <span>개인정보처리방침</span>
+          <span className="dot">·</span>
+          <span>이용약관</span>
+          <span className="dot">·</span>
+          <span>문의 및 피드백: <a href="mailto:wlstmd@wlstmd.cloud">wlstmd@wlstmd.cloud</a></span>
+        </p>
+        <p>© {new Date().getFullYear()} AI 민원이음. All rights reserved.</p>
       </footer>
     </div>
   );

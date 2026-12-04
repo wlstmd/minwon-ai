@@ -53,7 +53,6 @@ body {
   font-family: inherit;
   cursor: pointer;
 }
-.site-logo:hover { color: var(--accent); }
 .site-tag {
   font-size: 12px;
   font-weight: 600;
@@ -257,7 +256,9 @@ button.secondary:active:not(:disabled) { background: #dfe1e6; }
   color: var(--page-ink-muted);
   line-height: 1.8;
 }
-.site-footer a { color: var(--accent); text-decoration: none; }
+.footer-links { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.footer-links .dot { color: var(--page-border); }
+.site-footer a { color: inherit; font-weight: 600; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 
 /* responsive */
