@@ -118,7 +118,7 @@ export default function App() {
   return (
     <div className="page">
       <header className="site-header">
-        <span className="site-logo">AI 민원이음</span>
+        <button className="site-logo" onClick={reset}>AI 민원이음</button>
         <span className="site-tag">대구 남구</span>
       </header>
 
@@ -251,8 +251,7 @@ export default function App() {
       </section>
 
       <footer className="site-footer">
-        <p>AI 민원이음 · 데모 환경 — 실제 민원 접수와 연동되지 않습니다.</p>
-        <p>© {new Date().getFullYear()} Jinseung Yu · <a href="https://github.com/wlstmd/minwon-ai" target="_blank" rel="noreferrer">소스코드</a></p>
+        <p>© {new Date().getFullYear()} Jinseung Yu. Tabula Rasa College</p>
       </footer>
     </div>
   );

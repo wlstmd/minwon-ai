@@ -1,19 +1,19 @@
 :root {
-  --page-bg: #f2f3f5;
+  --page-bg: #eef0f3;
   --page-ink: #16171b;
   --page-ink-muted: #6b6d76;
   --page-border: #e2e4e9;
 
-  --surface: #1f1f21;
-  --surface-alt: #2a2a2d;
-  --surface-border: #313136;
-  --text-primary: #ffffff;
-  --text-secondary: #8b8b91;
+  --surface: #ffffff;
+  --surface-alt: #f4f5f7;
+  --surface-border: #e3e5ea;
+  --text-primary: #16171b;
+  --text-secondary: #6b6d76;
 
   --accent: #4c95f7;
-  --accent-hover: #6aa6f8;
-  --accent-active: #3b7fe0;
-  --accent-tint: rgba(76, 149, 247, 0.14);
+  --accent-hover: #3f84e6;
+  --accent-active: #3574d1;
+  --accent-tint: rgba(76, 149, 247, 0.12);
 
   --radius-lg: 20px;
   --radius-md: 14px;
@@ -43,7 +43,17 @@ body {
   justify-content: space-between;
   padding: 20px 0;
 }
-.site-logo { font-size: 16px; font-weight: 700; color: var(--page-ink); }
+.site-logo {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--page-ink);
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.site-logo:hover { color: var(--accent); }
 .site-tag {
   font-size: 12px;
   font-weight: 600;
@@ -120,7 +130,7 @@ body {
   background: var(--surface-alt);
   transition: border-color 0.15s, background 0.15s;
 }
-.dropzone:hover { border-color: var(--accent); background: #2d2f33; }
+.dropzone:hover { border-color: var(--accent); background: var(--accent-tint); }
 .dropzone.is-loading { cursor: wait; }
 .dropzone img { width: 100%; height: 100%; object-fit: cover; }
 .dropzone-label { display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -200,13 +210,13 @@ button.secondary {
   border-color: var(--surface-border);
   color: var(--text-primary);
 }
-button.secondary:hover:not(:disabled) { background: #343438; }
-button.secondary:active:not(:disabled) { background: #26262a; }
+button.secondary:hover:not(:disabled) { background: #e9ebef; }
+button.secondary:active:not(:disabled) { background: #dfe1e6; }
 
 .button-row { display: flex; gap: 10px; }
 .button-row button { flex: 1; }
 
-.error { color: #f5736a; font-size: 13px; font-weight: 500; margin: 0; }
+.error { color: #d1293f; font-size: 13px; font-weight: 500; margin: 0; }
 
 /* result */
 .result { display: flex; flex-direction: column; gap: 14px; }
