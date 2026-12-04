@@ -1,4 +1,39 @@
 import { useRef, useState } from "react";
+import Modal from "./Modal";
+
+const PRIVACY_SECTIONS = [
+  {
+    heading: "1. 수집하는 정보",
+    body: "업로드한 민원 사진과 설명은 AI 분류를 위해 일시적으로 처리되며, 별도의 데이터베이스에 저장하지 않습니다. 회원가입이나 로그인 기능이 없어 개인 식별 정보를 수집하지 않습니다.",
+  },
+  {
+    heading: "2. 제3자 서비스",
+    body: "사진·텍스트 분석을 위해 외부 AI 모델 API를 사용하며, 이 과정에서 입력한 내용이 해당 서비스로 전송될 수 있습니다.",
+  },
+  {
+    heading: "3. 문의",
+    body: "개인정보 관련 문의는 아래 이메일로 연락해 주세요.\nwlstmd@wlstmd.cloud",
+  },
+];
+
+const TERMS_SECTIONS = [
+  {
+    heading: "1. 서비스의 성격",
+    body: "이 서비스는 대구광역시 남구 AI 행정혁신 경진대회 제출을 위해 제작된 개인 프로토타입으로, 실제 민원 접수 시스템과 연동되지 않습니다.",
+  },
+  {
+    heading: "2. 정보의 정확성",
+    body: "AI가 생성한 분류 결과와 처리 초안은 참고용이며, 실제 행정 처리는 담당 부서의 별도 확인을 거쳐야 합니다.",
+  },
+  {
+    heading: "3. 책임의 한계",
+    body: "이 서비스의 정보를 이용하여 발생한 불이익에 대해 운영자는 책임을 지지 않습니다.",
+  },
+  {
+    heading: "4. 문의 및 피드백",
+    body: "오류 제보, 개선 제안 등은 아래 이메일로 보내주시면 감사하겠습니다.\nwlstmd@wlstmd.cloud",
+  },
+];
 
 const CATEGORIES: Record<string, { department: string; days: string }> = {
   "불법주정차": { department: "교통행정과", days: "3~5일" },
@@ -70,6 +105,7 @@ export default function App() {
   const [category, setCategory] = useState("기타");
   const [summary, setSummary] = useState("");
   const [draft, setDraft] = useState("");
+  const [openPolicy, setOpenPolicy] = useState<"privacy" | "terms" | null>(null);
 
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -131,7 +167,7 @@ export default function App() {
       <section className="bento steps-row">
         {STEPS.map(s => (
           <div className="bento-tile step-tile" key={s.title}>
-            <span className="step-icon">{s.icon}</span>
+            <span className="step-icon-wrap">{s.icon}</span>
             <strong>{s.title}</strong>
             <p>{s.desc}</p>
           </div>
@@ -252,14 +288,38 @@ export default function App() {
 
       <footer className="site-footer">
         <p className="footer-links">
-          <span>개인정보처리방침</span>
+          <button className="footer-link" onClick={() => setOpenPolicy("privacy")}>개인정보처리방침</button>
           <span className="dot">·</span>
-          <span>이용약관</span>
+          <button className="footer-link" onClick={() => setOpenPolicy("terms")}>이용약관</button>
           <span className="dot">·</span>
           <span>문의 및 피드백: <a href="mailto:wlstmd@wlstmd.cloud">wlstmd@wlstmd.cloud</a></span>
         </p>
         <p>© {new Date().getFullYear()} AI 민원이음. All rights reserved.</p>
       </footer>
+
+      {openPolicy === "privacy" && (
+        <Modal title="개인정보처리방침" onClose={() => setOpenPolicy(null)}>
+          <p className="modal-intro">AI 민원이음(이하 "이 서비스")는 개인 프로토타입이며, 회원가입이나 로그인 기능이 없습니다.</p>
+          {PRIVACY_SECTIONS.map(s => (
+            <section key={s.heading}>
+              <h3>{s.heading}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
+        </Modal>
+      )}
+
+      {openPolicy === "terms" && (
+        <Modal title="이용약관" onClose={() => setOpenPolicy(null)}>
+          <p className="modal-intro">이 약관은 AI 민원이음(이하 "이 서비스") 이용과 관련한 안내를 위해 작성되었습니다.</p>
+          {TERMS_SECTIONS.map(s => (
+            <section key={s.heading}>
+              <h3>{s.heading}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
+        </Modal>
+      )}
     </div>
   );
 }

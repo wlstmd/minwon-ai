@@ -5,6 +5,14 @@ import api from "./app";
 
 const root = new Hono();
 root.route("/", api);
+root.use("*", async (c, next) => {
+  await next();
+  if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-cache");
+});
+root.use("/assets/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "public, max-age=31536000, immutable");
+});
 root.use("/*", serveStatic({ root: "./dist" }));
 root.get("*", serveStatic({ path: "./dist/index.html" }));
 
