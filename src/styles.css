@@ -104,16 +104,14 @@ input::placeholder, textarea::placeholder { color: #a8adb7; }
   color: var(--muted);
   font-size: 13.5px;
   font-weight: 600;
-  cursor: pointer;
   overflow: hidden;
   background: #fcfcfd;
   transition: border-color .18s, background .18s;
 }
-.dropzone:hover { border-color: #b7d4fa; background: #f6faff; }
 .dropzone.is-loading { cursor: wait; }
 .dropzone img { width: 100%; height: 100%; object-fit: cover; }
-.dropzone-label { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.dropzone-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; color: var(--accent-dark); background: var(--accent-tint); }
+.dropzone-choices { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 220px; }
+.dropzone-choices .button { width: 100%; }
 .dropzone-overlay {
   position: absolute;
   inset: 0;

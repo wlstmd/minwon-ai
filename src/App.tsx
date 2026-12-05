@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, FileCheck2, ShieldCheck, Sparkles } from "lucide-react";
+import { Camera, Check, FileCheck2, Image as ImageIcon, ShieldCheck, Sparkles } from "lucide-react";
 import Modal from "./Modal";
 import { CATEGORIES } from "../shared/categories";
 
@@ -112,6 +112,7 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
 
   const runClassify = async (imageDataUrl: string) => {
     setAiLoading(true);
@@ -214,16 +215,29 @@ export default function App() {
                 </div>
               </div>
 
-              <label className={`dropzone ${aiLoading ? "is-loading" : ""}`} onClick={() => !aiLoading && fileInput.current?.click()}>
+              <div className={`dropzone ${aiLoading ? "is-loading" : ""}`}>
                 {imagePreview ? (
                   <img src={imagePreview} alt="업로드한 민원 사진" />
                 ) : (
-                  <span className="dropzone-label">
-                    <span className="dropzone-icon"><Camera size={22} /></span>
-                    민원 사진을 올려주세요
-                  </span>
+                  <div className="dropzone-choices">
+                    <button type="button" className="button button-primary" disabled={aiLoading} onClick={() => cameraInput.current?.click()}>
+                      <Camera size={16} /> 카메라로 촬영
+                    </button>
+                    <button type="button" className="button button-secondary" disabled={aiLoading} onClick={() => fileInput.current?.click()}>
+                      <ImageIcon size={16} /> 사진 선택
+                    </button>
+                  </div>
                 )}
                 {aiLoading && <AnalyzingOverlay />}
+                <input
+                  ref={cameraInput}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  hidden
+                  disabled={aiLoading}
+                  onChange={e => onFile(e.target.files?.[0])}
+                />
                 <input
                   ref={fileInput}
                   type="file"
@@ -232,7 +246,7 @@ export default function App() {
                   disabled={aiLoading}
                   onChange={e => onFile(e.target.files?.[0])}
                 />
-              </label>
+              </div>
               {error && <p className="form-error">{error}</p>}
             </>
           )}
