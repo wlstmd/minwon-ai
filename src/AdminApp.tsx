@@ -15,6 +15,7 @@ type Submission = {
   phone: string;
   status: Status;
   createdAt: string;
+  imageExt?: string;
 };
 
 const NEXT_STATUS: Record<Status, Status> = { "접수": "처리중", "처리중": "완료", "완료": "완료" };
@@ -197,11 +198,23 @@ export default function AdminApp() {
             <div className="table-scroll">
               <table className="submission-table">
                 <thead>
-                  <tr><th>접수번호</th><th>유형</th><th>요약</th><th>연락처</th><th>상태</th><th>접수일시</th><th>관리</th></tr>
+                  <tr><th>사진</th><th>접수번호</th><th>유형</th><th>요약</th><th>연락처</th><th>상태</th><th>접수일시</th><th>관리</th></tr>
                 </thead>
                 <tbody>
                   {shown.map(s => (
                     <tr key={s.receiptNo}>
+                      <td>
+                        {s.imageExt ? (
+                          <img
+                            className="row-thumb"
+                            src={`/api/admin/images/${s.receiptNo}/${s.imageExt}?token=${token}`}
+                            alt="민원 사진"
+                            onClick={() => setDraftView(s)}
+                          />
+                        ) : (
+                          <span className="row-thumb row-thumb-empty" />
+                        )}
+                      </td>
                       <td className="receipt-cell">{s.receiptNo}</td>
                       <td><span className="category-badge">{s.category}</span></td>
                       <td className="summary-cell">{s.summary}</td>
@@ -233,6 +246,13 @@ export default function AdminApp() {
 
       {draftView && (
         <Modal title={`${draftView.receiptNo} 접수 내용`} onClose={() => setDraftView(null)}>
+          {draftView.imageExt && (
+            <img
+              className="modal-image"
+              src={`/api/admin/images/${draftView.receiptNo}/${draftView.imageExt}?token=${token}`}
+              alt="민원 사진"
+            />
+          )}
           <p className="modal-intro">{draftView.department} · 예상 처리기간 {draftView.days} · 연락처 {draftView.phone}</p>
           <pre className="draft-box">{draftView.draft}</pre>
         </Modal>

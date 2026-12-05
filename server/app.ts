@@ -1,6 +1,7 @@
+import { readFileSync, existsSync } from "node:fs";
 import { Hono } from "hono";
 import { classifyComplaint } from "./ai";
-import { addSubmission, deleteSubmission, listSubmissions, updateStatus, type Status } from "./store";
+import { addSubmission, deleteSubmission, getImagePath, listSubmissions, updateStatus, type Status } from "./store";
 import { createToken, verifyToken } from "./auth";
 
 const api = new Hono();
@@ -35,6 +36,7 @@ api.post("/api/submit", async c => {
     summary?: string;
     draft?: string;
     phone?: string;
+    imageDataUrl?: string;
   }>();
 
   if (!body.receiptNo || !body.category) {
@@ -53,6 +55,7 @@ api.post("/api/submit", async c => {
     summary: body.summary ?? "",
     draft: body.draft ?? "",
     phone: body.phone.trim(),
+    imageDataUrl: body.imageDataUrl?.startsWith("data:image/") ? body.imageDataUrl : undefined,
     createdAt: new Date().toISOString(),
   });
 
@@ -72,7 +75,7 @@ api.post("/api/admin/login", async c => {
 
 api.use("/api/admin/*", async (c, next) => {
   if (c.req.path === "/api/admin/login") return next();
-  const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
+  const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "") ?? c.req.query("token");
   if (!verifyToken(token)) return c.json({ error: "로그인이 필요합니다." }, 401);
   return next();
 });
@@ -91,6 +94,12 @@ api.patch("/api/admin/submissions/:receiptNo", async c => {
 api.delete("/api/admin/submissions/:receiptNo", c => {
   const ok = deleteSubmission(c.req.param("receiptNo"));
   return ok ? c.json({ ok: true }) : c.json({ error: "대상을 찾을 수 없습니다." }, 404);
+});
+
+api.get("/api/admin/images/:receiptNo/:ext", c => {
+  const path = getImagePath(c.req.param("receiptNo"), c.req.param("ext"));
+  if (!existsSync(path)) return c.json({ error: "이미지를 찾을 수 없습니다." }, 404);
+  return c.body(readFileSync(path), 200, { "Content-Type": `image/${c.req.param("ext")}` });
 });
 
 export default api;

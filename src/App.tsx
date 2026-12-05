@@ -22,7 +22,7 @@ function AnalyzingOverlay() {
 const PRIVACY_SECTIONS = [
   {
     heading: "1. 수집하는 정보",
-    body: "업로드한 민원 사진은 AI 분류를 위해 일시적으로 처리되며 별도로 저장하지 않습니다. 접수 시 입력한 연락처는 담당 부서가 처리 결과를 안내하는 목적으로만 사용되며, 그 외 용도로 이용하거나 제3자에게 제공하지 않습니다.",
+    body: "업로드한 민원 사진은 AI 분류에 사용되며, 접수를 완료하면 담당 부서 확인을 위해 함께 저장됩니다. 접수 시 입력한 연락처는 담당 부서가 처리 결과를 안내하는 목적으로만 사용되며, 사진과 연락처 모두 그 외 용도로 이용하거나 제3자에게 제공하지 않습니다.",
   },
   {
     heading: "2. 제3자 서비스",
@@ -73,6 +73,9 @@ function fileToDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+const PHONE_PATTERN = /^0\d{1,2}-\d{3,4}-\d{4}$/;
+const isValidPhone = (value: string) => PHONE_PATTERN.test(value.trim());
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>("form");
@@ -141,7 +144,7 @@ export default function App() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ receiptNo, category, department: meta.department, days: meta.days, confidence, summary, draft, phone }),
+        body: JSON.stringify({ receiptNo, category, department: meta.department, days: meta.days, confidence, summary, draft, phone, imageDataUrl: imagePreview }),
       });
       if (!res.ok) throw new Error("접수 처리 중 오류가 발생했습니다.");
       setPhase("submitted");
@@ -177,7 +180,7 @@ export default function App() {
 
             <div className="hero-note">
               <span className="note-icon"><ShieldCheck size={14} /></span>
-              업로드한 사진은 분류 목적에만 사용되고 따로 저장되지 않아요.
+              업로드한 사진과 연락처는 민원 처리 목적에만 사용돼요.
             </div>
           </div>
         </div>
@@ -267,6 +270,9 @@ export default function App() {
                   onChange={e => setPhone(e.target.value)}
                   placeholder="010-1234-5678"
                 />
+                {phone.trim() && !isValidPhone(phone) && (
+                  <p className="field-hint" style={{ color: "var(--danger)" }}>010-1234-5678 형식으로 입력해주세요.</p>
+                )}
               </label>
 
               {error && <p className="form-error">{error}</p>}
@@ -275,7 +281,7 @@ export default function App() {
                 <button className="button button-secondary" disabled={aiLoading || submitting} onClick={reset}>
                   다시 올리기
                 </button>
-                <button className="button button-primary" disabled={aiLoading || submitting || !phone.trim()} onClick={submit}>
+                <button className="button button-primary" disabled={aiLoading || submitting || !isValidPhone(phone)} onClick={submit}>
                   {submitting ? "제출하는 중..." : "최종 확인하고 제출"}
                 </button>
               </div>
