@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
-import api, { adminAuth } from "./app";
+import api from "./app";
 
 const root = new Hono();
 root.route("/", api);
@@ -14,7 +14,6 @@ root.use("/assets/*", async (c, next) => {
   c.header("Cache-Control", "public, max-age=31536000, immutable");
 });
 root.use("/*", serveStatic({ root: "./dist" }));
-root.get("/admin", (c, next) => adminAuth()(c, next), serveStatic({ path: "./dist/index.html" }));
 root.get("*", serveStatic({ path: "./dist/index.html" }));
 
 const port = Number(process.env.PORT ?? 8080);

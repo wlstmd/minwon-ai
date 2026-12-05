@@ -181,7 +181,7 @@ body {
 
 .field { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 
-textarea, select {
+textarea, select, input {
   width: 100%;
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-sm);
@@ -194,7 +194,7 @@ textarea, select {
   resize: vertical;
   transition: border-color 0.15s;
 }
-textarea:focus-visible, select:focus-visible {
+textarea:focus-visible, select:focus-visible, input:focus-visible {
   outline: none;
   border-color: var(--accent);
 }
@@ -369,6 +369,32 @@ button.secondary:active:not(:disabled) { background: #dfe1e6; }
   margin-top: 8px;
   line-height: 1.6;
 }
+.admin-row-actions { display: flex; gap: 10px; }
+.admin-row-actions button { flex: 0 0 auto; padding: 9px 16px; font-size: 13px; }
+
+.status-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.status-접수 { background: var(--accent-tint); color: var(--accent); }
+.status-처리중 { background: #fdf0d5; color: #b4700a; }
+.status-완료 { background: #e3f3e8; color: #1f8a4c; }
+
+button.danger {
+  background: none;
+  border: 1px solid var(--surface-border);
+  color: #d1293f;
+}
+button.danger:hover:not(:disabled) { background: #fdeeef !important; }
+button.danger:active:not(:disabled) { background: #fbe0e2 !important; }
+
+.admin-header-right { display: flex; align-items: center; gap: 12px; }
+
+.login-card { max-width: 360px; margin: 40px auto 0; display: flex; flex-direction: column; gap: 18px; }
+.login-card h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary); text-align: center; }
+.login-card form { display: flex; flex-direction: column; gap: 14px; }
 
 /* responsive */
 @media (max-width: 760px) {

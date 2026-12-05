@@ -1,7 +1,7 @@
 import { Hono } from "hono";
-import { basicAuth } from "hono/basic-auth";
 import { classifyComplaint } from "./ai";
-import { addSubmission, listSubmissions } from "./store";
+import { addSubmission, deleteSubmission, listSubmissions, updateStatus, type Status } from "./store";
+import { createToken, verifyToken } from "./auth";
 
 const api = new Hono();
 
@@ -54,15 +54,38 @@ api.post("/api/submit", async c => {
   return c.json({ ok: true });
 });
 
-const adminAuth = () =>
-  basicAuth({
-    username: process.env.ADMIN_USER ?? "admin",
-    password: process.env.ADMIN_PASSWORD ?? "",
-  });
+api.post("/api/admin/login", async c => {
+  const { username, password } = await c.req.json<{ username?: string; password?: string }>();
+  const validUser = process.env.ADMIN_USER ?? "admin";
+  const validPass = process.env.ADMIN_PASSWORD ?? "";
 
-api.use("/api/admin/*", (c, next) => adminAuth()(c, next));
+  if (!validPass || username !== validUser || password !== validPass) {
+    return c.json({ error: "아이디 또는 비밀번호가 올바르지 않습니다." }, 401);
+  }
+  return c.json({ token: createToken(username) });
+});
+
+api.use("/api/admin/*", async (c, next) => {
+  if (c.req.path === "/api/admin/login") return next();
+  const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!verifyToken(token)) return c.json({ error: "로그인이 필요합니다." }, 401);
+  return next();
+});
 
 api.get("/api/admin/submissions", c => c.json(listSubmissions()));
 
+api.patch("/api/admin/submissions/:receiptNo", async c => {
+  const { status } = await c.req.json<{ status?: Status }>();
+  if (!status || !["접수", "처리중", "완료"].includes(status)) {
+    return c.json({ error: "잘못된 상태 값입니다." }, 400);
+  }
+  const ok = updateStatus(c.req.param("receiptNo"), status);
+  return ok ? c.json({ ok: true }) : c.json({ error: "대상을 찾을 수 없습니다." }, 404);
+});
+
+api.delete("/api/admin/submissions/:receiptNo", c => {
+  const ok = deleteSubmission(c.req.param("receiptNo"));
+  return ok ? c.json({ ok: true }) : c.json({ error: "대상을 찾을 수 없습니다." }, 404);
+});
+
 export default api;
-export { adminAuth };

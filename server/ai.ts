@@ -1,13 +1,8 @@
-export const CATEGORIES = {
-  "불법주정차": { department: "교통행정과", days: "3~5일" },
-  "쓰레기 무단투기": { department: "청소행정과", days: "2~3일" },
-  "도로 파손": { department: "도로관리과", days: "5~7일" },
-  "가로등 고장": { department: "안전총괄과", days: "3~5일" },
-  "소음": { department: "환경위생과", days: "3~5일" },
-  "기타": { department: "민원봉사과", days: "7일 이내" },
-} as const;
+import { CATEGORIES } from "../shared/categories";
+import type { Category } from "../shared/categories";
 
-export type Category = keyof typeof CATEGORIES;
+export { CATEGORIES };
+export type { Category };
 
 export type ClassifyResult = {
   category: Category;
@@ -22,7 +17,7 @@ export type ClassifyResult = {
 const SYSTEM_PROMPT = `너는 대구광역시 남구청의 생활민원 자동분류 AI다. 시민이 보낸 사진과 설명을 보고 아래 규칙에 따라 JSON으로만 답한다.
 
 분류 가능한 category 값은 다음 중 하나뿐이다: ${Object.keys(CATEGORIES).join(", ")}.
-분류가 애매하면 "기타"를 사용한다.
+가장 구체적으로 맞는 유형을 고른다. "기타"는 목록의 다른 어떤 유형에도 해당하지 않을 때만 사용하는 최후의 선택지다.
 
 응답은 반드시 다음 키를 가진 JSON 객체 하나로만 한다:
 - category: 위 목록 중 하나

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
+import { CATEGORIES } from "../shared/categories";
 
 const ANALYZE_STEPS = ["사진 확인하는 중", "민원 유형 분석하는 중", "처리 초안 작성하는 중"];
 
@@ -50,15 +51,6 @@ const TERMS_SECTIONS = [
     body: "오류 제보, 개선 제안 등은 아래 이메일로 보내주시면 감사하겠습니다.\nwlstmd@wlstmd.cloud",
   },
 ];
-
-const CATEGORIES: Record<string, { department: string; days: string }> = {
-  "불법주정차": { department: "교통행정과", days: "3~5일" },
-  "쓰레기 무단투기": { department: "청소행정과", days: "2~3일" },
-  "도로 파손": { department: "도로관리과", days: "5~7일" },
-  "가로등 고장": { department: "안전총괄과", days: "3~5일" },
-  "소음": { department: "환경위생과", days: "3~5일" },
-  "기타": { department: "민원봉사과", days: "7일 이내" },
-};
 
 type ClassifyResult = {
   category: string;
@@ -166,7 +158,7 @@ export default function App() {
     setDraft("");
   };
 
-  const meta = CATEGORIES[category] ?? CATEGORIES["기타"];
+  const meta = (CATEGORIES as Record<string, { department: string; days: string }>)[category] ?? CATEGORIES["기타"];
 
   const submit = async () => {
     setSubmitting(true);

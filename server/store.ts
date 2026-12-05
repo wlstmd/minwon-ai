@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+export type Status = "접수" | "처리중" | "완료";
+
 export type Submission = {
   receiptNo: string;
   category: string;
@@ -9,6 +11,7 @@ export type Submission = {
   confidence: number;
   summary: string;
   draft: string;
+  status: Status;
   createdAt: string;
 };
 
@@ -20,13 +23,34 @@ function readAll(): Submission[] {
   return JSON.parse(readFileSync(DATA_FILE, "utf-8"));
 }
 
-export function addSubmission(s: Submission) {
+function writeAll(all: Submission[]) {
   mkdirSync(DATA_DIR, { recursive: true });
-  const all = readAll();
-  all.unshift(s);
   writeFileSync(DATA_FILE, JSON.stringify(all, null, 2));
+}
+
+export function addSubmission(s: Omit<Submission, "status">) {
+  const all = readAll();
+  all.unshift({ ...s, status: "접수" });
+  writeAll(all);
 }
 
 export function listSubmissions(): Submission[] {
   return readAll();
+}
+
+export function updateStatus(receiptNo: string, status: Status): boolean {
+  const all = readAll();
+  const target = all.find(s => s.receiptNo === receiptNo);
+  if (!target) return false;
+  target.status = status;
+  writeAll(all);
+  return true;
+}
+
+export function deleteSubmission(receiptNo: string): boolean {
+  const all = readAll();
+  const next = all.filter(s => s.receiptNo !== receiptNo);
+  if (next.length === all.length) return false;
+  writeAll(next);
+  return true;
 }
