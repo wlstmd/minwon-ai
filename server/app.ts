@@ -34,10 +34,14 @@ api.post("/api/submit", async c => {
     confidence?: number;
     summary?: string;
     draft?: string;
+    phone?: string;
   }>();
 
   if (!body.receiptNo || !body.category) {
     return c.json({ error: "잘못된 접수 데이터입니다." }, 400);
+  }
+  if (!body.phone?.trim()) {
+    return c.json({ error: "연락처를 입력해주세요." }, 400);
   }
 
   addSubmission({
@@ -48,6 +52,7 @@ api.post("/api/submit", async c => {
     confidence: body.confidence ?? 0,
     summary: body.summary ?? "",
     draft: body.draft ?? "",
+    phone: body.phone.trim(),
     createdAt: new Date().toISOString(),
   });
 

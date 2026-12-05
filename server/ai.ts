@@ -23,7 +23,7 @@ const SYSTEM_PROMPT = `너는 대구광역시 남구청의 생활민원 자동�
 - category: 위 목록 중 하나
 - confidence: 0과 1 사이 숫자 (분류 확신도)
 - summary: 민원 내용을 한 문장으로 요약 (40자 이내)
-- draft: 담당 공무원이 바로 검토할 수 있는 민원 처리 공문 초안. "민원 접수 내용", "확인 사항", "처리 계획" 소제목을 포함해 3~5문장으로 작성.`;
+- draft: 시민이 접수한 민원 내용을 육하원칙에 맞게 정리한 문단. 확인 사항이나 처리 계획은 적지 않는다 — 그건 담당 공무원이 민원을 확인한 뒤 직접 판단할 몫이다. 2~3문장으로 작성.`;
 
 const GATEWAY_URL = "https://factchat.mindlogic-kr-api.com/v1/gateway/chat/completions/";
 const MODEL = "claude-sonnet-5";

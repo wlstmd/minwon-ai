@@ -11,6 +11,7 @@ export type Submission = {
   confidence: number;
   summary: string;
   draft: string;
+  phone: string;
   status: Status;
   createdAt: string;
 };

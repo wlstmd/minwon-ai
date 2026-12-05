@@ -3,7 +3,7 @@ import { Camera, Check, FileCheck2, ShieldCheck, Sparkles } from "lucide-react";
 import Modal from "./Modal";
 import { CATEGORIES } from "../shared/categories";
 
-const ANALYZE_STEPS = ["사진 확인하는 중", "민원 유형 분석하는 중", "처리 초안 작성하는 중"];
+const ANALYZE_STEPS = ["사진 확인하는 중", "민원 유형 분석하는 중", "접수 내용 정리하는 중"];
 
 function AnalyzingOverlay() {
   const [step, setStep] = useState(0);
@@ -22,7 +22,7 @@ function AnalyzingOverlay() {
 const PRIVACY_SECTIONS = [
   {
     heading: "1. 수집하는 정보",
-    body: "업로드한 민원 사진과 설명은 AI 분류를 위해 일시적으로 처리되며, 별도의 데이터베이스에 저장하지 않습니다. 회원가입이나 로그인 기능이 없어 개인 식별 정보를 수집하지 않습니다.",
+    body: "업로드한 민원 사진은 AI 분류를 위해 일시적으로 처리되며 별도로 저장하지 않습니다. 접수 시 입력한 연락처는 담당 부서가 처리 결과를 안내하는 목적으로만 사용되며, 그 외 용도로 이용하거나 제3자에게 제공하지 않습니다.",
   },
   {
     heading: "2. 제3자 서비스",
@@ -41,7 +41,7 @@ const TERMS_SECTIONS = [
   },
   {
     heading: "2. 정보의 정확성",
-    body: "AI가 생성한 분류 결과와 처리 초안은 참고용이며, 실제 행정 처리는 담당 부서의 별도 확인을 거쳐야 합니다.",
+    body: "AI가 생성한 분류 결과와 접수 내용 정리는 참고용이며, 실제 행정 처리는 담당 부서의 별도 확인을 거쳐야 합니다.",
   },
   {
     heading: "3. 책임의 한계",
@@ -85,6 +85,7 @@ export default function App() {
   const [category, setCategory] = useState("기타");
   const [summary, setSummary] = useState("");
   const [draft, setDraft] = useState("");
+  const [phone, setPhone] = useState("");
   const [openPolicy, setOpenPolicy] = useState<"privacy" | "terms" | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -128,6 +129,7 @@ export default function App() {
     setCategory("기타");
     setSummary("");
     setDraft("");
+    setPhone("");
   };
 
   const meta = (CATEGORIES as Record<string, { department: string; days: string }>)[category] ?? CATEGORIES["기타"];
@@ -139,7 +141,7 @@ export default function App() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ receiptNo, category, department: meta.department, days: meta.days, confidence, summary, draft }),
+        body: JSON.stringify({ receiptNo, category, department: meta.department, days: meta.days, confidence, summary, draft, phone }),
       });
       if (!res.ok) throw new Error("접수 처리 중 오류가 발생했습니다.");
       setPhase("submitted");
@@ -164,8 +166,8 @@ export default function App() {
           <div className="hero-copy">
             <p className="eyebrow">AI 행정혁신</p>
             <h1>사진 한 장으로 끝내는 생활민원 접수</h1>
-            <p className="hero-subtitle">AI가 유형을 분류하고 담당 부서·처리 초안까지 자동으로 작성해요.</p>
-            <p className="hero-description">사진을 올리면 AI가 바로 분석해서 민원 유형과 처리 초안을 작성합니다. 내용을 확인하고 제출만 하면 끝이에요.</p>
+            <p className="hero-subtitle">AI가 유형을 분류하고 담당 부서·접수 내용까지 자동으로 정리해요.</p>
+            <p className="hero-description">사진을 올리면 AI가 바로 분석해서 민원 유형과 접수 내용을 정리합니다. 확인하고 연락처만 남기면 끝이에요.</p>
 
             <div className="category-chips">
               {Object.keys(CATEGORIES).map(c => (
@@ -252,9 +254,19 @@ export default function App() {
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} />
               </label>
 
+              <label style={{ display: "block", marginBottom: 14 }}>
+                <span className="field-label">접수 내용</span>
+                <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={5} />
+              </label>
+
               <label style={{ display: "block", marginBottom: 18 }}>
-                <span className="field-label">민원 처리 초안</span>
-                <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={7} />
+                <span className="field-label">연락처 *</span>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  placeholder="010-1234-5678"
+                />
               </label>
 
               {error && <p className="form-error">{error}</p>}
@@ -263,7 +275,7 @@ export default function App() {
                 <button className="button button-secondary" disabled={aiLoading || submitting} onClick={reset}>
                   다시 올리기
                 </button>
-                <button className="button button-primary" disabled={aiLoading || submitting} onClick={submit}>
+                <button className="button button-primary" disabled={aiLoading || submitting || !phone.trim()} onClick={submit}>
                   {submitting ? "제출하는 중..." : "최종 확인하고 제출"}
                 </button>
               </div>
@@ -282,7 +294,7 @@ export default function App() {
                 <dt>예상 처리기간</dt>
                 <dd>{meta.days}</dd>
               </dl>
-              <p className="muted">접수된 처리 초안</p>
+              <p className="muted">접수 내용</p>
               <pre className="draft-box">{draft}</pre>
               <button className="button button-secondary" style={{ marginTop: 18 }} onClick={reset}>새 민원 접수하기</button>
             </div>

@@ -12,6 +12,7 @@ type Submission = {
   confidence: number;
   summary: string;
   draft: string;
+  phone: string;
   status: Status;
   createdAt: string;
 };
@@ -196,7 +197,7 @@ export default function AdminApp() {
             <div className="table-scroll">
               <table className="submission-table">
                 <thead>
-                  <tr><th>접수번호</th><th>유형</th><th>요약</th><th>상태</th><th>접수일시</th><th>관리</th></tr>
+                  <tr><th>접수번호</th><th>유형</th><th>요약</th><th>연락처</th><th>상태</th><th>접수일시</th><th>관리</th></tr>
                 </thead>
                 <tbody>
                   {shown.map(s => (
@@ -204,6 +205,7 @@ export default function AdminApp() {
                       <td className="receipt-cell">{s.receiptNo}</td>
                       <td><span className="category-badge">{s.category}</span></td>
                       <td className="summary-cell">{s.summary}</td>
+                      <td className="time-cell">{s.phone}</td>
                       <td><span className={`status-chip is-${s.status}`}>{s.status}</span></td>
                       <td className="time-cell">{new Date(s.createdAt).toLocaleString("ko-KR")}</td>
                       <td>
@@ -214,7 +216,7 @@ export default function AdminApp() {
                           </span>
                         ) : (
                           <div className="row-actions">
-                            <button onClick={() => setDraftView(s)}><FileText size={13} /> 초안</button>
+                            <button onClick={() => setDraftView(s)}><FileText size={13} /> 접수내용</button>
                             <button disabled={s.status === "완료"} onClick={() => advanceStatus(s)}>{NEXT_LABEL[s.status]}</button>
                             <button onClick={() => setConfirmId(s.receiptNo)}><Trash2 size={13} /> 삭제</button>
                           </div>
@@ -230,8 +232,8 @@ export default function AdminApp() {
       </div>
 
       {draftView && (
-        <Modal title={`${draftView.receiptNo} 처리 초안`} onClose={() => setDraftView(null)}>
-          <p className="modal-intro">{draftView.department} · 예상 처리기간 {draftView.days}</p>
+        <Modal title={`${draftView.receiptNo} 접수 내용`} onClose={() => setDraftView(null)}>
+          <p className="modal-intro">{draftView.department} · 예상 처리기간 {draftView.days} · 연락처 {draftView.phone}</p>
           <pre className="draft-box">{draftView.draft}</pre>
         </Modal>
       )}
