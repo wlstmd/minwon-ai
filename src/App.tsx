@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Camera, Check, FileCheck2, ShieldCheck, Sparkles } from "lucide-react";
 import Modal from "./Modal";
 import { CATEGORIES } from "../shared/categories";
 
@@ -72,35 +73,6 @@ function fileToDataUrl(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
-
-function IconCamera() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
-      <circle cx="12" cy="13" r="3.2" />
-    </svg>
-  );
-}
-function IconSparkle() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
-    </svg>
-  );
-}
-function IconCheck() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 7 10 18l-5-5" />
-    </svg>
-  );
-}
-
-const STEPS = [
-  { icon: <IconCamera />, title: "사진 업로드", desc: "민원 현장 사진 한 장이면 충분해요" },
-  { icon: <IconSparkle />, title: "AI 자동 분석", desc: "유형 분류부터 처리 초안까지 자동 작성" },
-  { icon: <IconCheck />, title: "검토 후 제출", desc: "AI가 쓴 내용을 확인하고 제출만 하면 끝" },
-];
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>("form");
@@ -179,38 +151,51 @@ export default function App() {
   };
 
   return (
-    <div className="page">
-      <header className="site-header">
-        <button className="site-logo" onClick={reset}>AI 민원이음</button>
-        <span className="site-tag">대구 남구</span>
-      </header>
+    <main className="page-shell">
+      <div className="home-layout">
+        <div className="hero">
+          <button className="brand" onClick={reset}>
+            <span className="brand-mark"><Sparkles size={18} /></span>
+            AI 민원이음
+            <span className="brand-divider">/</span>
+            대구 남구
+          </button>
 
-      <section className="hero">
-        <span className="eyebrow">대구 남구 AI 행정혁신</span>
-        <h1>사진 한 장으로 끝내는 생활민원 접수</h1>
-        <p>AI가 민원 유형을 분류하고, 담당 부서 배정과 처리 초안 작성까지 자동으로 처리합니다.</p>
-      </section>
+          <div className="hero-copy">
+            <p className="eyebrow">AI 행정혁신</p>
+            <h1>사진 한 장으로 끝내는 생활민원 접수</h1>
+            <p className="hero-subtitle">AI가 유형을 분류하고 담당 부서·처리 초안까지 자동으로 작성해요.</p>
+            <p className="hero-description">사진을 올리면 AI가 바로 분석해서 민원 유형과 처리 초안을 작성합니다. 내용을 확인하고 제출만 하면 끝이에요.</p>
 
-      <section className="bento steps-row">
-        {STEPS.map(s => (
-          <div className="bento-tile step-tile" key={s.title}>
-            <span className="step-icon-wrap">{s.icon}</span>
-            <strong>{s.title}</strong>
-            <p>{s.desc}</p>
+            <div className="category-chips">
+              {Object.keys(CATEGORIES).map(c => (
+                <span className="category-chip" key={c}>{c}</span>
+              ))}
+            </div>
+
+            <div className="hero-note">
+              <span className="note-icon"><ShieldCheck size={14} /></span>
+              업로드한 사진은 분류 목적에만 사용되고 따로 저장되지 않아요.
+            </div>
           </div>
-        ))}
-      </section>
+        </div>
 
-      <section className="bento main-row">
-        <main className="bento-tile main-tile">
+        <section className="form-panel">
           {phase === "form" && (
             <>
+              <div className="form-heading">
+                <div>
+                  <p className="eyebrow">STEP 1</p>
+                  <h2>민원 사진 업로드</h2>
+                </div>
+              </div>
+
               <label className={`dropzone ${aiLoading ? "is-loading" : ""}`} onClick={() => !aiLoading && fileInput.current?.click()}>
                 {imagePreview ? (
                   <img src={imagePreview} alt="업로드한 민원 사진" />
                 ) : (
                   <span className="dropzone-label">
-                    <IconCamera />
+                    <span className="dropzone-icon"><Camera size={22} /></span>
                     민원 사진을 올려주세요
                   </span>
                 )}
@@ -224,18 +209,24 @@ export default function App() {
                   onChange={e => onFile(e.target.files?.[0])}
                 />
               </label>
-              {error && <p className="error">{error}</p>}
+              {error && <p className="form-error">{error}</p>}
             </>
           )}
 
           {phase === "review" && (
             <>
+              <div className="form-heading">
+                <div>
+                  <p className="eyebrow">STEP 2</p>
+                  <h2>내용 확인</h2>
+                </div>
+              </div>
               <p className="step-label">AI가 아래 내용을 작성했어요. 틀린 부분은 직접 고친 뒤 제출해주세요.</p>
 
               {imagePreview && <img className="review-image" src={imagePreview} alt="업로드한 민원 사진" />}
 
-              <label className="field">
-                <span>민원 유형</span>
+              <label style={{ display: "block", marginTop: 18 }}>
+                <span className="field-label">민원 유형</span>
                 <select value={category} onChange={e => setCategory(e.target.value)}>
                   {Object.keys(CATEGORIES).map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -243,7 +234,7 @@ export default function App() {
                 </select>
               </label>
 
-              <dl className="inline-meta">
+              <dl className="meta-panel">
                 <dt>담당 부서</dt>
                 <dd>{meta.department}</dd>
                 <dt>예상 처리기간</dt>
@@ -256,23 +247,23 @@ export default function App() {
                 </dd>
               </dl>
 
-              <label className="field">
-                <span>요약</span>
+              <label style={{ display: "block", marginBottom: 14 }}>
+                <span className="field-label">요약</span>
                 <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} />
               </label>
 
-              <label className="field">
-                <span>민원 처리 초안</span>
+              <label style={{ display: "block", marginBottom: 18 }}>
+                <span className="field-label">민원 처리 초안</span>
                 <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={7} />
               </label>
 
-              {error && <p className="error">{error}</p>}
+              {error && <p className="form-error">{error}</p>}
 
               <div className="button-row">
-                <button className="secondary" disabled={aiLoading || submitting} onClick={reset}>
+                <button className="button button-secondary" disabled={aiLoading || submitting} onClick={reset}>
                   다시 올리기
                 </button>
-                <button disabled={aiLoading || submitting} onClick={submit}>
+                <button className="button button-primary" disabled={aiLoading || submitting} onClick={submit}>
                   {submitting ? "제출하는 중..." : "최종 확인하고 제출"}
                 </button>
               </div>
@@ -280,48 +271,34 @@ export default function App() {
           )}
 
           {phase === "submitted" && (
-            <section className="result">
-              <div className="result-head">
-                <span className="chip">{category}</span>
-                <span className="receipt">접수번호 {receiptNo}</span>
-              </div>
-              <dl className="inline-meta">
+            <div className="success-panel">
+              <span className="success-icon"><FileCheck2 size={23} /></span>
+              <h2>접수가 완료됐어요</h2>
+              <p className="success-summary">{summary}</p>
+              <p className="receipt-chip"><Check size={13} /> 접수번호 <strong>{receiptNo}</strong></p>
+              <dl className="meta-panel">
                 <dt>담당 부서</dt>
                 <dd>{meta.department}</dd>
                 <dt>예상 처리기간</dt>
                 <dd>{meta.days}</dd>
-                <dt>요약</dt>
-                <dd>{summary}</dd>
               </dl>
-              <h3>접수된 처리 초안</h3>
-              <pre>{draft}</pre>
-              <button className="secondary" onClick={reset}>새 민원 접수하기</button>
-            </section>
+              <p className="muted">접수된 처리 초안</p>
+              <pre className="draft-box">{draft}</pre>
+              <button className="button button-secondary" style={{ marginTop: 18 }} onClick={reset}>새 민원 접수하기</button>
+            </div>
           )}
-        </main>
-
-        <aside className="bento-tile side-tile">
-          <strong>지원하는 민원 유형</strong>
-          <ul className="category-list">
-            {Object.entries(CATEGORIES).map(([name, c]) => (
-              <li key={name}>
-                <span className="category-name">{name}</span>
-                <span className="category-dept">{c.department}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      </section>
+        </section>
+      </div>
 
       <footer className="site-footer">
-        <p className="footer-links">
+        <div className="footer-links">
           <button className="footer-link" onClick={() => setOpenPolicy("privacy")}>개인정보처리방침</button>
-          <span className="dot">·</span>
+          <span>·</span>
           <button className="footer-link" onClick={() => setOpenPolicy("terms")}>이용약관</button>
-          <span className="dot">·</span>
-          <span>문의 및 피드백: <a href="mailto:wlstmd@wlstmd.cloud">wlstmd@wlstmd.cloud</a></span>
-        </p>
-        <p>© {new Date().getFullYear()} AI 민원이음. All rights reserved.</p>
+          <span>·</span>
+          <span>문의: <a href="mailto:wlstmd@wlstmd.cloud">wlstmd@wlstmd.cloud</a></span>
+        </div>
+        <span>© {new Date().getFullYear()} AI 민원이음</span>
       </footer>
 
       {openPolicy === "privacy" && (
@@ -347,6 +324,6 @@ export default function App() {
           ))}
         </Modal>
       )}
-    </div>
+    </main>
   );
 }

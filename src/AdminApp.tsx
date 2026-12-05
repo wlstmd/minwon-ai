@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, FileText, Inbox, LogOut, ShieldCheck, Trash2 } from "lucide-react";
+import Modal from "./Modal";
 
 type Status = "접수" | "처리중" | "완료";
 
@@ -15,6 +17,7 @@ type Submission = {
 };
 
 const NEXT_STATUS: Record<Status, Status> = { "접수": "처리중", "처리중": "완료", "완료": "완료" };
+const NEXT_LABEL: Record<Status, string> = { "접수": "처리중으로", "처리중": "완료로", "완료": "처리 완료" };
 const TOKEN_KEY = "minwon_admin_token";
 
 function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
@@ -23,7 +26,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(false);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(undefined);
@@ -44,28 +47,25 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
   };
 
   return (
-    <div className="page">
-      <header className="site-header">
-        <a className="site-logo" href="/">AI 민원이음</a>
-        <span className="site-tag">관리자</span>
-      </header>
+    <main className="page-shell admin-login-shell">
+      <form className="login-panel" onSubmit={submit}>
+        <a className="back-link" href="/"><ArrowLeft size={16} /> 접수 페이지</a>
+        <div className="login-mark"><ShieldCheck size={21} /></div>
+        <p className="eyebrow">AI 민원이음</p>
+        <h1>관리자 로그인</h1>
+        <p className="muted">접수된 민원을 확인하고 처리 상태를 관리하세요.</p>
 
-      <section className="bento-tile login-card">
-        <h2>관리자 로그인</h2>
-        <form onSubmit={submit}>
-          <label className="field">
-            <span>아이디</span>
-            <input value={username} onChange={e => setUsername(e.target.value)} autoFocus />
-          </label>
-          <label className="field">
-            <span>비밀번호</span>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <button disabled={loading || !username || !password}>{loading ? "확인하는 중..." : "로그인"}</button>
-        </form>
-      </section>
-    </div>
+        <span className="field-label">아이디</span>
+        <input value={username} onChange={e => setUsername(e.target.value)} autoFocus style={{ marginBottom: 14 }} />
+        <span className="field-label">비밀번호</span>
+        <input type="password" value={password} onChange={e => setPassword(e.target.value)} />
+
+        {error && <p className="form-error">{error}</p>}
+        <button className="button button-primary full-button" disabled={loading || !username || !password}>
+          {loading ? "확인하는 중..." : "로그인"} <ArrowRight size={17} />
+        </button>
+      </form>
+    </main>
   );
 }
 
@@ -73,6 +73,9 @@ export default function AdminApp() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [items, setItems] = useState<Submission[]>();
   const [error, setError] = useState<string>();
+  const [view, setView] = useState<Status | "all">("all");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [draftView, setDraftView] = useState<Submission | null>(null);
 
   const authedFetch = (path: string, init?: RequestInit) =>
     fetch(path, { ...init, headers: { ...init?.headers, Authorization: `Bearer ${token}` } });
@@ -94,7 +97,14 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (token) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  const byStatus = useMemo(() => {
+    const map: Record<Status, Submission[]> = { "접수": [], "처리중": [], "완료": [] };
+    for (const s of items ?? []) map[s.status].push(s);
+    return map;
+  }, [items]);
 
   if (!token) {
     return (
@@ -125,10 +135,12 @@ export default function AdminApp() {
   };
 
   const remove = async (receiptNo: string) => {
-    if (!confirm(`접수번호 ${receiptNo} 민원을 삭제할까요? 되돌릴 수 없습니다.`)) return;
     await authedFetch(`/api/admin/submissions/${receiptNo}`, { method: "DELETE" });
+    setConfirmId(null);
     load();
   };
+
+  const shown = view === "all" ? items ?? [] : byStatus[view];
 
   const byCategory = (items ?? []).reduce<Record<string, number>>((acc, s) => {
     acc[s.category] = (acc[s.category] ?? 0) + 1;
@@ -136,70 +148,93 @@ export default function AdminApp() {
   }, {});
 
   return (
-    <div className="page">
-      <header className="site-header">
-        <a className="site-logo" href="/">AI 민원이음</a>
-        <div className="admin-header-right">
-          <span className="site-tag">관리자</span>
-          <button className="footer-link" onClick={logout}>로그아웃</button>
-        </div>
-      </header>
+    <main className="page-shell admin-shell">
+      <div className="admin-content">
+        <header className="admin-header">
+          <div>
+            <a className="back-link" href="/"><ArrowLeft size={16} /> 접수 페이지</a>
+            <p className="eyebrow">AI 민원이음 · 관리자</p>
+            <h1>접수 현황</h1>
+            <p className="muted">AI 민원이음을 통해 접수된 민원을 확인하고 처리 상태를 관리하세요.</p>
+          </div>
+          <button className="button button-secondary logout-button" onClick={logout}>
+            <LogOut size={15} /> 로그아웃
+          </button>
+        </header>
 
-      <section className="hero">
-        <h1>접수 현황</h1>
-        <p>AI 민원이음을 통해 접수된 민원을 확인하고 처리 상태를 관리하세요.</p>
-      </section>
+        {error && <p className="form-error">{error}</p>}
 
-      {error && <p className="error">{error}</p>}
+        <section className="stats-grid">
+          <article className="stat-card stat-card-accent"><span>전체 접수</span><strong>{items?.length ?? 0}</strong></article>
+          {Object.entries(byCategory).map(([cat, count]) => (
+            <article className="stat-card" key={cat}><span>{cat}</span><strong>{count}</strong></article>
+          ))}
+        </section>
 
-      {items && (
-        <>
-          <section className="bento admin-stats">
-            <div className="bento-tile admin-stat">
-              <strong>{items.length}</strong>
-              <span>전체 접수 건수</span>
+        <section className="admin-list-panel">
+          <div className="list-heading">
+            <h2>민원 목록 <span>{shown.length}건</span></h2>
+          </div>
+          <nav className="status-tabs">
+            {(["all", "접수", "처리중", "완료"] as const).map(s => (
+              <button key={s} onClick={() => setView(s)} aria-pressed={view === s}>
+                {s === "all" ? "전체" : s}
+                <span>{s === "all" ? items?.length ?? 0 : byStatus[s].length}</span>
+              </button>
+            ))}
+          </nav>
+
+          {items === undefined ? (
+            <p className="empty-state">불러오는 중입니다...</p>
+          ) : !shown.length ? (
+            <div className="empty-state">
+              <span className="empty-icon"><Inbox size={22} /></span>
+              <h3>접수된 민원이 없어요</h3>
+              <p>민원이 접수되면 이 목록에 표시됩니다.</p>
             </div>
-            {Object.entries(byCategory).map(([cat, count]) => (
-              <div className="bento-tile admin-stat" key={cat}>
-                <strong>{count}</strong>
-                <span>{cat}</span>
-              </div>
-            ))}
-          </section>
+          ) : (
+            <div className="table-scroll">
+              <table className="submission-table">
+                <thead>
+                  <tr><th>접수번호</th><th>유형</th><th>요약</th><th>상태</th><th>접수일시</th><th>관리</th></tr>
+                </thead>
+                <tbody>
+                  {shown.map(s => (
+                    <tr key={s.receiptNo}>
+                      <td className="receipt-cell">{s.receiptNo}</td>
+                      <td><span className="category-badge">{s.category}</span></td>
+                      <td className="summary-cell">{s.summary}</td>
+                      <td><span className={`status-chip is-${s.status}`}>{s.status}</span></td>
+                      <td className="time-cell">{new Date(s.createdAt).toLocaleString("ko-KR")}</td>
+                      <td>
+                        {confirmId === s.receiptNo ? (
+                          <span className="delete-confirm">
+                            <button onClick={() => remove(s.receiptNo)}>삭제 확인</button>
+                            <button onClick={() => setConfirmId(null)}>취소</button>
+                          </span>
+                        ) : (
+                          <div className="row-actions">
+                            <button onClick={() => setDraftView(s)}><FileText size={13} /> 초안</button>
+                            <button disabled={s.status === "완료"} onClick={() => advanceStatus(s)}>{NEXT_LABEL[s.status]}</button>
+                            <button onClick={() => setConfirmId(s.receiptNo)}><Trash2 size={13} /> 삭제</button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
 
-          <section className="bento-tile admin-list">
-            {items.length === 0 && <p className="step-label">아직 접수된 민원이 없습니다.</p>}
-            {items.map(s => (
-              <article className="admin-row" key={s.receiptNo}>
-                <div className="admin-row-head">
-                  <span className="chip">{s.category}</span>
-                  <span className={`status-badge status-${s.status}`}>{s.status}</span>
-                  <span className="receipt">{s.receiptNo}</span>
-                  <span className="admin-time">{new Date(s.createdAt).toLocaleString("ko-KR")}</span>
-                </div>
-                <dl className="inline-meta">
-                  <dt>담당 부서</dt>
-                  <dd>{s.department}</dd>
-                  <dt>예상 처리기간</dt>
-                  <dd>{s.days}</dd>
-                  <dt>요약</dt>
-                  <dd>{s.summary}</dd>
-                </dl>
-                <details>
-                  <summary>처리 초안 보기</summary>
-                  <pre>{s.draft}</pre>
-                </details>
-                <div className="admin-row-actions">
-                  <button className="secondary" disabled={s.status === "완료"} onClick={() => advanceStatus(s)}>
-                    {s.status === "접수" ? "처리중으로 변경" : s.status === "처리중" ? "완료로 변경" : "처리 완료"}
-                  </button>
-                  <button className="danger" onClick={() => remove(s.receiptNo)}>삭제</button>
-                </div>
-              </article>
-            ))}
-          </section>
-        </>
+      {draftView && (
+        <Modal title={`${draftView.receiptNo} 처리 초안`} onClose={() => setDraftView(null)}>
+          <p className="modal-intro">{draftView.department} · 예상 처리기간 {draftView.days}</p>
+          <pre className="draft-box">{draftView.draft}</pre>
+        </Modal>
       )}
-    </div>
+    </main>
   );
 }
