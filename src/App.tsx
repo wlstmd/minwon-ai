@@ -74,6 +74,25 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
+// ponytail: resize client-side so uploads stay small (faster AI call, faster admin thumbnails) — no server image pipeline needed.
+async function resizeImage(file: File, maxDim = 1280, quality = 0.82): Promise<string> {
+  const original = await fileToDataUrl(file);
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = original;
+  });
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return original;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
 const PHONE_PATTERN = /^0\d{1,2}-\d{3,4}-\d{4}$/;
 const isValidPhone = (value: string) => PHONE_PATTERN.test(value.trim());
 
@@ -120,7 +139,7 @@ export default function App() {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
-    const dataUrl = await fileToDataUrl(file);
+    const dataUrl = await resizeImage(file);
     setImagePreview(dataUrl);
     runClassify(dataUrl);
   };
