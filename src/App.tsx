@@ -1,5 +1,21 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
+
+const ANALYZE_STEPS = ["사진 확인하는 중", "민원 유형 분석하는 중", "처리 초안 작성하는 중"];
+
+function AnalyzingOverlay() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setStep(s => (s + 1) % ANALYZE_STEPS.length), 1400);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="dropzone-overlay">
+      <span className="spinner" />
+      <span>{ANALYZE_STEPS[step]}</span>
+    </div>
+  );
+}
 
 const PRIVACY_SECTIONS = [
   {
@@ -19,7 +35,7 @@ const PRIVACY_SECTIONS = [
 const TERMS_SECTIONS = [
   {
     heading: "1. 서비스의 성격",
-    body: "이 서비스는 대구광역시 남구 AI 행정혁신 경진대회 제출을 위해 제작된 개인 프로토타입으로, 실제 민원 접수 시스템과 연동되지 않습니다.",
+    body: "이 서비스는 대구광역시 남구 AI 행정혁신 경진대회 제출을 위해 제작되었으며, 남구청의 실제 민원 접수 시스템과는 별도로 운영됩니다.",
   },
   {
     heading: "2. 정보의 정확성",
@@ -106,6 +122,7 @@ export default function App() {
   const [summary, setSummary] = useState("");
   const [draft, setDraft] = useState("");
   const [openPolicy, setOpenPolicy] = useState<"privacy" | "terms" | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -151,6 +168,24 @@ export default function App() {
 
   const meta = CATEGORIES[category] ?? CATEGORIES["기타"];
 
+  const submit = async () => {
+    setSubmitting(true);
+    setError(undefined);
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiptNo, category, department: meta.department, days: meta.days, confidence, summary, draft }),
+      });
+      if (!res.ok) throw new Error("접수 처리 중 오류가 발생했습니다.");
+      setPhase("submitted");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "접수 처리 중 오류가 발생했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="page">
       <header className="site-header">
@@ -159,7 +194,7 @@ export default function App() {
       </header>
 
       <section className="hero">
-        <span className="eyebrow">AI 행정혁신 경진대회 · 프로토타입</span>
+        <span className="eyebrow">대구 남구 AI 행정혁신</span>
         <h1>사진 한 장으로 끝내는 생활민원 접수</h1>
         <p>AI가 민원 유형을 분류하고, 담당 부서 배정과 처리 초안 작성까지 자동으로 처리합니다.</p>
       </section>
@@ -187,7 +222,7 @@ export default function App() {
                     민원 사진을 올려주세요
                   </span>
                 )}
-                {aiLoading && <span className="dropzone-overlay">AI가 분석하는 중...</span>}
+                {aiLoading && <AnalyzingOverlay />}
                 <input
                   ref={fileInput}
                   type="file"
@@ -242,11 +277,11 @@ export default function App() {
               {error && <p className="error">{error}</p>}
 
               <div className="button-row">
-                <button className="secondary" disabled={aiLoading} onClick={reset}>
+                <button className="secondary" disabled={aiLoading || submitting} onClick={reset}>
                   다시 올리기
                 </button>
-                <button disabled={aiLoading} onClick={() => setPhase("submitted")}>
-                  최종 확인하고 제출
+                <button disabled={aiLoading || submitting} onClick={submit}>
+                  {submitting ? "제출하는 중..." : "최종 확인하고 제출"}
                 </button>
               </div>
             </>
@@ -299,7 +334,7 @@ export default function App() {
 
       {openPolicy === "privacy" && (
         <Modal title="개인정보처리방침" onClose={() => setOpenPolicy(null)}>
-          <p className="modal-intro">AI 민원이음(이하 "이 서비스")는 개인 프로토타입이며, 회원가입이나 로그인 기능이 없습니다.</p>
+          <p className="modal-intro">AI 민원이음(이하 "이 서비스")는 회원가입이나 로그인 기능이 없습니다.</p>
           {PRIVACY_SECTIONS.map(s => (
             <section key={s.heading}>
               <h3>{s.heading}</h3>

@@ -1,5 +1,7 @@
 import { Hono } from "hono";
+import { basicAuth } from "hono/basic-auth";
 import { classifyComplaint } from "./ai";
+import { addSubmission, listSubmissions } from "./store";
 
 const api = new Hono();
 
@@ -23,4 +25,44 @@ api.post("/api/classify", async c => {
   }
 });
 
+api.post("/api/submit", async c => {
+  const body = await c.req.json<{
+    receiptNo?: string;
+    category?: string;
+    department?: string;
+    days?: string;
+    confidence?: number;
+    summary?: string;
+    draft?: string;
+  }>();
+
+  if (!body.receiptNo || !body.category) {
+    return c.json({ error: "잘못된 접수 데이터입니다." }, 400);
+  }
+
+  addSubmission({
+    receiptNo: body.receiptNo,
+    category: body.category,
+    department: body.department ?? "",
+    days: body.days ?? "",
+    confidence: body.confidence ?? 0,
+    summary: body.summary ?? "",
+    draft: body.draft ?? "",
+    createdAt: new Date().toISOString(),
+  });
+
+  return c.json({ ok: true });
+});
+
+const adminAuth = () =>
+  basicAuth({
+    username: process.env.ADMIN_USER ?? "admin",
+    password: process.env.ADMIN_PASSWORD ?? "",
+  });
+
+api.use("/api/admin/*", (c, next) => adminAuth()(c, next));
+
+api.get("/api/admin/submissions", c => c.json(listSubmissions()));
+
 export default api;
+export { adminAuth };
